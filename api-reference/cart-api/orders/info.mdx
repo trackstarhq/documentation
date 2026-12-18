@@ -1,6 +1,6 @@
 ---
 title: "Cart Orders"
-description: "Cart orders with line items, and the order status lifecycle"
+description: "Cart orders with line items, the order status lifecycle, and payment statuses"
 ---
 An order is a purchase made by a customer. It contains information about the order,
 including the individual line items. Each line item contains a `product_id` that
@@ -19,3 +19,19 @@ The line item may also include the item's `sku`, the parent product's ID, and th
 | `exception`  | There is an issue with the order.
 | `cancelled`  | Order has been cancelled by either the platform, warehouse, or customer.
 | `other`      | Status of the order can't be determined. Often due to a custom status being used. See the `raw_status` field for more information
+
+### Payment Statuses
+`payment_status` says whether the buyer has paid for the order. It is separate from `status`, which tracks fulfillment, so an order can be `paid` and still `open`.
+
+| Status           | Definition
+| :--------------- | :---------------------------------------------------------------
+| `unpaid`         | No payment has been made yet.
+| `authorized`     | Payment is secured but not yet charged, for example on a platform that charges when the order ships. The order is safe to fulfill.
+| `partially_paid` | Part of the order total has been paid.
+| `paid`           | The order total has been paid. A refunded order stays `paid`.
+| `voided`         | The order closed without a completed payment, for example an order cancelled before payment, a failed payment, or a released authorization.
+| `other`          | The platform reports a payment state that none of the values above describe. See the `raw_payment_status` field for more information
+
+`payment_status` is `null` when the platform doesn't say whether the order was paid, for example a manual or offline payment method, or cash on delivery.
+
+`raw_payment_status` is the payment status exactly as the platform returns it. It is `null` when the platform has no payment status of its own and `payment_status` is worked out from other order data, such as the date the order was paid.
